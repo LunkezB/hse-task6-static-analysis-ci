@@ -46,13 +46,18 @@
   text(font: "Liberation Mono", size: 8pt, it),
 )
 
-#show raw.where(block: false): it => box(
+#show raw.where(block: false): it => highlight(
   fill: rgb("#f1f5f9"),
-  inset: (x: 3pt, y: 1pt),
-  outset: (y: 1pt),
   radius: 2pt,
-  text(font: "Liberation Mono", size: 8.8pt, it),
+  extent: 1pt,
+  text(font: "Liberation Mono", size: 8.3pt, it),
 )
+
+#show table: it => {
+  set par(justify: false)
+  set text(size: 8.8pt)
+  it
+}
 
 #let badge_ok = box(
   fill: rgb("#dcfce7"),
@@ -87,7 +92,7 @@
 Все 6 статических анализаторов и прогон 71 теста `pytest` автоматизированы в `.github/workflows/static-analysis.yml` и выполняются строго последовательно с `set -eo pipefail` — *без* «зелёных заглушек» (`|| true`, `continue-on-error: true`) и *без единой* директивы подавления `# noqa`, `# type: ignore`, `# nosec` в `src/`.
 
 #table(
-  columns: (auto, 1.2fr, 1.5fr, 1.6fr, 1.3fr, auto),
+  columns: (auto, 0.9fr, 1.8fr, 1.7fr, 1.2fr, auto),
   inset: 5pt,
   align: (center, left, left, left, left, center),
   fill: (x, y) => if y == 0 { rgb("#e2e8f0") } else if calc.odd(y) { white } else { rgb("#f8fafc") },
@@ -97,7 +102,7 @@
   [2], [`flake8`], [`flake8 src --extend-ignore=CCR001`], [56 замечаний + `E999` (+ 25 скрытых в `AccountManager.py`)], [0 замечаний], badge_ok,
   [3], [`CCR001`], [`flake8 src --select=CCR001 --max-cognitive-complexity=7`], [4 метода `> 7` (`11`, `8`, `9`, `8`)], [0 замечаний (все `<= 7`)], badge_ok,
   [4], [`pyrefly`], [`pyrefly check` (`pyrefly.toml`)], [39 ошибок (18 реальных после снятия `IndentationError`)], [0 ошибок (0 `# type: ignore`)], badge_ok,
-  [5], [`vulture`], [`vulture src vulture_whitelist.py`], [39 замечаний + ошибка парсинга `AccountManager.py`], [0 замечаний], badge_ok,
+  [5], [`vulture`], [`vulture src` `vulture_whitelist.py`], [39 замечаний + ошибка парсинга `AccountManager.py`], [0 замечаний], badge_ok,
   [6], [`bandit`], [`bandit -r src`], [16 уязвимостей (3 High, 6 Medium, 7 Low)], [0 уязвимостей (0 `# nosec`)], badge_ok,
   [7], [`pytest`], [`pytest -v`], [4 ошибки collection (`IndentationError`)], [71 passed (на чистой БД)], badge_ok,
 )
@@ -254,13 +259,13 @@ EXIT_CODE=3
 *Вывод ДО (16 уязвимостей: 3 High, 6 Medium, 7 Low):*
 
 #table(
-  columns: (auto, auto, 1.3fr, 1.7fr, 1.9fr),
+  columns: (auto, auto, 1.55fr, 1.45fr, 2.0fr),
   inset: 4.5pt,
   fill: (x, y) => if y == 0 { rgb("#e2e8f0") } else if calc.odd(y) { white } else { rgb("#f8fafc") },
   stroke: 0.5pt + rgb("#cbd5e1"),
   [*Код*], [*Уровень*], [*Локация*], [*Уязвимость*], [*Исправление (без `# nosec`)*],
   [`B311`], [Low], [`Account.py:15`], [`random.Random` (CWE-330)], [Удалён вместе с мёртвым `_private_key`.],
-  [`B403`], [Low], [`OperationResponse.py:2`], [`import pickle` (CWE-502)], [Заменён на `json.dumps(obj).encode("utf-8")`.],
+  [`B403`], [Low], [`OperationResponse.py:2`], [`import pickle` (CWE-502)], [Заменён на `json.dumps(obj)` + `.encode("utf-8")`.],
   [`B110`], [Low], [`OperationResponse.py:76`], [`except ...: pass`], [Явный `except (ValueError, RuntimeError): return ...`.],
   [`B107`], [Low], [`AccountManager.py:29`], [`password: str = ""` (CWE-259)], [Дефолт изменён на `Optional[str] = None`.],
   [`B101`], [Low (3x)], [`AccountManager.py`], [`assert self.server_auth_data`], [Явная проверка `if self.server_auth_data is None`.],
@@ -295,7 +300,7 @@ EXIT_CODE=3
   [`encoded_password`], [28], [*Реальный мёртвый код*], [Вычисляется, но не используется в моках и `assert` (наследие Java Mockito).],
   [`encodedIncorrect`], [3], [*Реальный мёртвый код*], [Аналогично, неиспользуемая переменная в `TestServerlessAccountManagerAuth.py`.],
   [`manager`], [1], [*Реальный мёртвый код*], [`manager = None` в `TestServerlessAccountManagerAuth.py:282` (артефакт Java).],
-  [`activeSession`], [1], [*Реальный мёртвый код / баг теста*], [`a.activeSession = session_id` в `TestServerlessClientIntegrationAuth.py:183` (опечатка camelCase вместо `active_session` — создаёт динамический неиспользуемый атрибут).],
+  [`activeSession`], [1], [*Реальный мёртвый код / баг теста*], [`a.activeSession = session_id` в `TestServerlessClientIntegrationAuth.py` (строка 183, опечатка camelCase вместо `active_session` — создаёт динамический неиспользуемый атрибут).],
 )
 
 Итого по `vulture tests`: *84 ложных срабатывания* (моки и фикстура) и *33 реальных случая мёртвого кода* (включая найденный дефект в тесте).
